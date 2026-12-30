@@ -1,0 +1,36 @@
+{% extends "lost_found/base.html" %}
+{% block title %}{{ 'Lost' if item_type == 'lost' else 'Found' }} Items | Campus Connect{% endblock %}
+{% block content %}
+<section class="lf-page-heading">
+  <div><div class="eyebrow dark">{{ 'MISSING BELONGINGS' if item_type == 'lost' else 'HELP REUNITE AN ITEM' }}</div>
+    <h1>{{ 'Lost items' if item_type == 'lost' else 'Found items' }}<span class="period">.</span></h1>
+    <p>{{ 'Browse items students have reported missing around campus.' if item_type == 'lost' else 'Browse items found around campus and submit a claim if one belongs to you.' }}</p>
+  </div>
+  <a class="lf-primary-btn" href="{{ url_for('report_item') }}">＋ Report an item</a>
+</section>
+<form class="lf-filter-bar" method="GET">
+  <label class="lf-search"><span>⌕</span><input name="q" value="{{ search }}" placeholder="Search item name or description"></label>
+  <select name="category"><option value="">All categories</option>{% for cat in categories %}<option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select>
+  <input name="location" value="{{ location }}" placeholder="Location">
+  <button class="lf-filter-btn" type="submit">Apply filters</button>
+  {% if search or selected_category or location %}<a class="lf-clear-link" href="{{ url_for('lost_items' if item_type == 'lost' else 'found_items') }}">Clear</a>{% endif %}
+</form>
+<div class="lf-results-line"><b>{{ items|length }} result{{ '' if items|length == 1 else 's' }}</b><span>Newest reports first</span></div>
+{% if items %}
+<div class="lf-item-grid">
+  {% for item in items %}
+  <a class="lf-item-card" href="{{ url_for('item_detail', item_id=item.id) }}">
+    {% if item.image_filename %}<img class="lf-item-image" src="{{ url_for('static', filename='uploads/lost_found/' ~ item.image_filename) }}" alt="{{ item.item_name }}">
+    {% else %}<div class="lf-item-placeholder"><span>◇</span><small>NO IMAGE</small></div>{% endif %}
+    <div class="lf-item-card-body">
+      <div class="lf-card-meta"><span class="lf-type {{ item.item_type }}">{{ item.item_type }} item</span><span class="lf-status">{{ item.status }}</span></div>
+      <h3>{{ item.item_name }}</h3><p>{{ item.category }} · {{ item.location }}</p>
+      <small>{{ 'Lost' if item_type == 'lost' else 'Found' }} on {{ item.event_date.strftime('%d %b %Y') if item.event_date else '' }} · {{ item.reporter_name }}</small>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="lf-empty"><span>⌕</span><h3>No matching items found</h3><p>Try changing your search or filters, or create a new report.</p><a class="lf-primary-btn" href="{{ url_for('report_item') }}">Report an item</a></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+CAMPUS CONNECT + CHEF PORTAL
+============================
+
+MAC SETUP
+
+1. Extract this ZIP.
+2. Open Terminal and move into the extracted Campus_Connect_Final folder.
+   Example:
+   cd ~/Downloads/Campus_Connect_Final
+
+3. Create and activate a Python environment:
+   python3 -m venv venv
+   source venv/bin/activate
+
+4. Install the required packages:
+   pip install -r requirements.txt
+
+5. Start MySQL. If you installed it with Homebrew, you can try:
+   brew services start mysql
+
+6. Create the database (only if it does not already exist):
+   mysql -u root -p
+   Then at the mysql> prompt, enter:
+   CREATE DATABASE IF NOT EXISTS campus_connect;
+   EXIT;
+
+   If your MySQL root account has a password, set it in this Terminal:
+   export DB_HOST="localhost"
+   export DB_USER="root"
+   export DB_PASSWORD="YOUR_MYSQL_PASSWORD"
+   export DB_NAME="campus_connect"
+
+   If your MySQL root account has no password, you can skip those export commands.
+
+7. Start Campus Connect:
+   python app.py
+
+8. Open these addresses in your browser:
+   Student portal: http://127.0.0.1:5000/login
+   Chef sign up:   http://127.0.0.1:5000/canteen/operator/signup
+   Chef login:     http://127.0.0.1:5000/canteen/operator/login
+
+CHEF PORTAL FLOW
+- Create an account using a name, unique Chef ID and password.
+- Sign in with that Chef ID and password.
+- Open Manage Menu and add food items, category, description and price.
+- Keep an item marked Available to show it in the student canteen menu.
+- Student orders appear in the Chef Portal order queue.
+
+IMPORTANT
+- Keep MySQL running while using the application.
+- Run commands from inside the extracted project folder.
+- If you open a new Terminal window, activate the environment again:
+  source venv/bin/activate
+- The project ZIP does not include a virtual environment because Python
+  environments are specific to a computer and should be created locally.
+- Chef self-signup is enabled for this college project/demo. Restrict it
+  before making the application public.
+- Existing Campus Connect files, student accounts and module routes are
+  retained. Back up your MySQL database before first running on important data.

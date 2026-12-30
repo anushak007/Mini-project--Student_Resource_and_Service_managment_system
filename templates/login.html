@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Login | Campus Connect{% endblock %}
+{% block content %}
+<div class="form-heading"><div class="eyebrow dark">STUDENT PORTAL</div><h2>Welcome back<span class="period">.</span></h2><p>Enter your details to access your campus space.</p></div>
+<form method="POST" class="form-stack">
+  <label for="usn">University Seat Number (USN)</label>
+  <input id="usn" name="usn" placeholder="e.g. 1AB23CS001" autocomplete="username" required>
+  <div class="label-row"><label for="password">Password</label><a href="{{ url_for('forgot_password') }}">Forgot password?</a></div>
+  <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+  <button class="primary-btn" type="submit">Login <span>→</span></button>
+</form>
+<div class="switch-line">New to Campus Connect? <a href="{{ url_for('signup') }}">Create an account</a></div>
+<div class="switch-line">Canteen team? <a href="{{ url_for('canteen_operator_login') }}">Chef sign in</a></div>
+<div class="secure-note"><span>✦</span> Secure access for your campus community</div>
+{% endblock %}

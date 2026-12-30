@@ -1,0 +1,20 @@
+{% extends "lost_found/base.html" %}
+{% block title %}My Reports | Campus Connect{% endblock %}
+{% block content %}
+<section class="lf-page-heading"><div><div class="eyebrow dark">YOUR ACTIVITY</div><h1>My reports<span class="period">.</span></h1><p>Manage the items you have reported and review ownership claims.</p></div><a class="lf-primary-btn" href="{{ url_for('report_item') }}">＋ New report</a></section>
+{% if items %}
+<div class="lf-report-list">
+{% for item in items %}
+<a class="lf-report-row" href="{{ url_for('item_detail', item_id=item.id) }}">
+  {% if item.image_filename %}<img src="{{ url_for('static', filename='uploads/lost_found/' ~ item.image_filename) }}" alt="">
+  {% else %}<span class="lf-report-placeholder">◇</span>{% endif %}
+  <span class="lf-report-info"><b>{{ item.item_name }}</b><small>{{ item.item_type|title }} · {{ item.category }} · {{ item.location }}</small><small>Reported {{ item.created_at.strftime('%d %b %Y') }}</small></span>
+  <span class="lf-report-end"><span class="lf-status">{{ item.status }}</span>{% if item.pending_claims %}<small class="lf-pending-count">{{ item.pending_claims }} pending claim{{ '' if item.pending_claims == 1 else 's' }}</small>{% endif %}</span>
+  <span class="lf-row-arrow">→</span>
+</a>
+{% endfor %}
+</div>
+{% else %}
+<div class="lf-empty"><span>▤</span><h3>You haven't reported anything yet</h3><p>Your lost and found reports will appear here.</p><a class="lf-primary-btn" href="{{ url_for('report_item') }}">Create your first report</a></div>
+{% endif %}
+{% endblock %}

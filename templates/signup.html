@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Sign Up | Campus Connect{% endblock %}
+{% block content %}
+<div class="form-heading"><div class="eyebrow dark">JOIN THE COMMUNITY</div><h2>Create account<span class="period">.</span></h2><p>Register with your college details to get started.</p></div>
+<form method="POST" class="form-stack">
+  <div class="field-grid">
+    <div class="full"><label>Full name</label><input name="full_name" placeholder="Your full name" required></div>
+    <div><label>USN</label><input name="usn" placeholder="1AB23CS001" required></div>
+    <div><label>College email</label><input name="college_email" type="email" placeholder="you@college.edu" required></div>
+    <div><label>Department</label><select name="department" required><option value="">Select department</option><option>BCA</option><option>MCA</option><option>Computer Science</option><option>Information Science</option><option>Electronics & Communication</option><option>Electrical & Electronics</option><option>Mechanical</option><option>Civil</option><option>Other</option></select></div>
+    <div><label>Year</label><select name="year_of_study" required><option value="">Select year</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></div>
+    <div><label>Semester</label><select name="semester" required><option value="">Select semester</option>{% for n in range(1,9) %}<option>{{ n }}</option>{% endfor %}</select></div>
+    <div><label>Password</label><input name="password" type="password" placeholder="At least 8 characters" minlength="8" required></div>
+    <div class="full"><label>Confirm password</label><input name="confirm_password" type="password" placeholder="Re-enter password" minlength="8" required></div>
+  </div>
+  <button class="primary-btn" type="submit">Create account <span>→</span></button>
+</form>
+<div class="switch-line">Already registered? <a href="{{ url_for('login') }}">Login</a></div>
+{% endblock %}

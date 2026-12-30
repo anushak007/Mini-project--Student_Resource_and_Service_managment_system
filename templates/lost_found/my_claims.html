@@ -1,0 +1,26 @@
+{% extends "lost_found/base.html" %}
+{% block title %}My Claims | Campus Connect{% endblock %}
+{% block content %}
+<section class="lf-page-heading"><div><div class="eyebrow dark">CLAIM TRACKER</div><h1>My claims<span class="period">.</span></h1><p>Follow up on the found items you believe are yours.</p></div></section>
+{% if claims %}
+<div class="lf-report-list">
+{% for claim in claims %}
+<div class="lf-report-row">
+  <a class="lf-report-main-link" href="{{ url_for('item_detail', item_id=claim.item_id) }}">
+    <span class="lf-report-placeholder">✓</span>
+    <span class="lf-report-info"><b>{{ claim.item_name }}</b><small>Reported by {{ claim.reporter_name }}</small><small>Claim submitted {{ claim.created_at.strftime('%d %b %Y') }}</small></span>
+  </a>
+  <span class="lf-claim-status {{ claim.status }}">{{ claim.status }}</span>
+  {% if claim.status == 'approved' and claim.item_status == 'claimed' %}
+  <form method="POST" action="{{ url_for('confirm_item_return', claim_id=claim.id) }}" onsubmit="return confirm('Confirm that you have physically received this item?');">
+    <button class="lf-mini-btn approve" type="submit">Confirm received</button>
+  </form>
+  {% elif claim.item_status == 'returned' %}<span class="lf-claim-status approved">Received</span>{% endif %}
+  <a class="lf-row-arrow" href="{{ url_for('item_detail', item_id=claim.item_id) }}">→</a>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="lf-empty"><span>✓</span><h3>No claims submitted</h3><p>When you submit a claim for a found item, its progress will appear here.</p><a class="lf-primary-btn" href="{{ url_for('found_items') }}">Browse found items</a></div>
+{% endif %}
+{% endblock %}

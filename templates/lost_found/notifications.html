@@ -1,0 +1,18 @@
+{% extends "lost_found/base.html" %}
+{% block title %}Notifications | Campus Connect{% endblock %}
+{% block content %}
+<section class="lf-page-heading"><div><div class="eyebrow dark">STAY IN THE LOOP</div><h1>Notifications<span class="period">.</span></h1><p>Updates about claims and your item reports.</p></div></section>
+{% if notifications %}
+<div class="lf-report-list">
+{% for note in notifications %}
+<a class="lf-report-row" href="{{ note.link_url }}">
+  <span class="lf-notification-icon">♧</span>
+  <span class="lf-report-info"><b>{{ note.message }}</b><small>{{ note.created_at.strftime('%d %b %Y · %I:%M %p') }}</small></span>
+  <span class="lf-row-arrow">→</span>
+</a>
+{% endfor %}
+</div>
+{% else %}
+<div class="lf-empty"><span>♧</span><h3>You're all caught up</h3><p>New claim and report updates will appear here.</p></div>
+{% endif %}
+{% endblock %}

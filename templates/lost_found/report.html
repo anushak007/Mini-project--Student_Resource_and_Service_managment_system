@@ -1,0 +1,48 @@
+{% extends "lost_found/base.html" %}
+{% block title %}Report an Item | Campus Connect{% endblock %}
+{% block content %}
+<section class="lf-page-heading"><div><div class="eyebrow dark">ADD TO THE COMMUNITY</div><h1>Report an item<span class="period">.</span></h1><p>Share a few details so the right person can find their way to it.</p></div></section>
+<form class="lf-form-card" method="POST" enctype="multipart/form-data">
+  <div class="lf-form-section"><div class="lf-form-section-title"><span>01</span><div><h2>What are you reporting?</h2><p>Choose whether you lost something or found it.</p></div></div>
+    <div class="lf-choice-row">
+      <label class="lf-choice"><input type="radio" name="item_type" value="lost" checked><span><b>⌕ I lost an item</b><small>Something of mine is missing</small></span></label>
+      <label class="lf-choice"><input type="radio" name="item_type" value="found"><span><b>◇ I found an item</b><small>I found something on campus</small></span></label>
+    </div>
+  </div>
+  <div class="lf-form-section"><div class="lf-form-section-title"><span>02</span><div><h2>Item details</h2><p>Give enough detail to help people recognise it.</p></div></div>
+    <div class="lf-form-grid">
+      <div class="lf-field"><label>Item name *</label><input name="item_name" required maxlength="120" placeholder="e.g. Black wireless earbuds"></div>
+      <div class="lf-field"><label>Category *</label><select name="category" required><option value="">Select category</option>{% for cat in categories %}<option>{{ cat }}</option>{% endfor %}</select></div>
+      <div class="lf-field"><label>{{ 'Date you lost it' }}</label><input type="date" name="event_date" required></div>
+      <div class="lf-field"><label>Location *</label><input name="location" required maxlength="180" placeholder="e.g. Library, 2nd floor"></div>
+      <div class="lf-field full"><label>Description *</label><textarea name="description" required rows="4" placeholder="Describe the item, colour, brand, distinctive features..."></textarea></div>
+      <div class="lf-field full"><label>Item photograph <span>(optional · PNG, JPG or WEBP · max 5 MB)</span></label><input type="file" name="image" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></div>
+    </div>
+  </div>
+  <div class="lf-form-section lf-private-section" id="ownership-section">
+    <div class="lf-form-section-title"><span>03</span><div><h2>Ownership verification</h2><p>This helps prevent someone else from falsely claiming a found item.</p></div></div>
+    <div class="lf-form-grid">
+      <div class="lf-field full"><label>Private question *</label><input name="verification_question" maxlength="255" placeholder="e.g. What is engraved inside the case?"></div>
+      <div class="lf-field full"><label>Correct answer (keep it private) *</label><input name="verification_answer" maxlength="255" placeholder="Only the genuine owner should know this"></div>
+    </div>
+    <p class="lf-private-note">This answer is stored as a password hash and is not shown on the public item listing. It is used to screen claim requests.</p>
+  </div>
+  <div class="lf-form-actions"><a class="lf-cancel-link" href="{{ url_for('lost_found_dashboard') }}">Cancel</a><button class="lf-primary-btn" type="submit">Publish report <span>→</span></button></div>
+</form>
+<script>
+(function () {
+  const radios = document.querySelectorAll('input[name="item_type"]');
+  const section = document.getElementById('ownership-section');
+  const question = document.querySelector('input[name="verification_question"]');
+  const answer = document.querySelector('input[name="verification_answer"]');
+  function update() {
+    const isFound = document.querySelector('input[name="item_type"]:checked').value === 'found';
+    section.hidden = !isFound;
+    question.required = isFound;
+    answer.required = isFound;
+  }
+  radios.forEach(radio => radio.addEventListener('change', update));
+  update();
+})();
+</script>
+{% endblock %}

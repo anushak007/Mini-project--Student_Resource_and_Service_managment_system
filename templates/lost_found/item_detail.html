@@ -1,0 +1,70 @@
+{% extends "lost_found/base.html" %}
+{% block title %}{{ item.item_name }} | Campus Connect{% endblock %}
+{% block content %}
+<div class="lf-back-row"><a href="{{ url_for('found_items' if item.item_type == 'found' else 'lost_items') }}">← Back to {{ item.item_type }} items</a><span class="lf-status">{{ item.status }}</span></div>
+<section class="lf-detail-layout">
+  <div class="lf-detail-media">
+    {% if item.image_filename %}<img src="{{ url_for('static', filename='uploads/lost_found/' ~ item.image_filename) }}" alt="{{ item.item_name }}">
+    {% else %}<div class="lf-detail-placeholder"><span>◇</span><p>No photograph provided</p></div>{% endif %}
+  </div>
+  <div class="lf-detail-copy">
+    <div class="lf-card-meta"><span class="lf-type {{ item.item_type }}">{{ item.item_type }} item</span><span class="lf-category-tag">{{ item.category }}</span></div>
+    <h1>{{ item.item_name }}</h1>
+    <p class="lf-detail-description">{{ item.description }}</p>
+    <div class="lf-detail-facts">
+      <div><small>{{ 'LOST ON' if item.item_type == 'lost' else 'FOUND ON' }}</small><b>{{ item.event_date.strftime('%d %B %Y') if item.event_date else 'Not specified' }}</b></div>
+      <div><small>LOCATION</small><b>{{ item.location }}</b></div>
+      <div><small>REPORTED BY</small><b>{{ item.reporter_name }}</b></div>
+      <div><small>REPORT CREATED</small><b>{{ item.created_at.strftime('%d %b %Y') if item.created_at else '' }}</b></div>
+    </div>
+    {% if is_owner %}
+      <div class="lf-owner-note"><b>This is your found-item report.</b><p>After you approve a claim, the actual owner must confirm receiving the item. Only then will you receive 30 CRT points.</p></div>
+      {% if item.status == 'claimed' %}
+        <div class="lf-owner-note"><b>Waiting for owner confirmation</b><p>The claimant has been approved. CRT points will be credited after they confirm the physical handover.</p></div>
+      {% elif item.status == 'returned' %}
+        <div class="lf-owner-note"><b>Return confirmed</b><p>The owner confirmed receipt. Your CRT points have been recorded, if this was the eligible verified return.</p><a class="lf-text-link" href="{{ url_for('crt_dashboard') }}">View CRT activity →</a></div>
+      {% elif item.status == 'open' %}
+      <form method="POST" action="{{ url_for('close_item', item_id=item.id) }}" class="lf-inline-actions">
+        <button class="lf-mini-btn reject" type="submit">Close report</button>
+      </form>
+      {% endif %}
+    {% elif my_claim and my_claim.status == 'approved' and item.status == 'claimed' %}
+      <div class="lf-owner-note"><b>Your claim was approved!</b><p>Once the finder hands over the item, confirm that you have physically received it. This confirmation completes the report.</p></div>
+      <form method="POST" action="{{ url_for('confirm_item_return', claim_id=my_claim.id) }}" class="lf-inline-actions" onsubmit="return confirm('Confirm that you have physically received this item?');">
+        <button class="lf-primary-btn" type="submit">I received the item <span>✓</span></button>
+      </form>
+    {% elif item.item_type == 'found' and item.status == 'open' %}
+      {% if my_claim %}
+        <div class="lf-owner-note"><b>Your claim: {{ my_claim.status|title }}</b><p>You have already submitted a claim for this item.</p></div>
+      {% else %}
+        <form class="lf-claim-form" method="POST" action="{{ url_for('claim_item', item_id=item.id) }}">
+          <h2>Does this item belong to you?</h2>
+          <p class="lf-claim-question">{{ item.verification_question }}</p>
+          <div class="lf-field"><label>Your answer *</label><input name="verification_answer" required autocomplete="off" placeholder="Answer the private ownership question"></div>
+          <div class="lf-field"><label>Additional details *</label><textarea name="message" rows="3" required placeholder="Tell the reporter any other details that help identify the item."></textarea></div>
+          <button class="lf-primary-btn" type="submit">Submit claim <span>→</span></button>
+        </form>
+      {% endif %}
+    {% elif item.item_type == 'lost' %}
+      <div class="lf-owner-note"><b>Have you found this item?</b><p>Use the Report an Item page to submit a found-item report and mention this listing's details.</p><a class="lf-text-link" href="{{ url_for('report_item') }}">Report a found item →</a></div>
+    {% else %}
+      <div class="lf-owner-note"><b>This report is no longer open.</b><p>Its status is {{ item.status }}.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+{% if is_owner and item.item_type == 'found' %}
+<section class="lf-section-head lf-claims-heading"><div><div class="eyebrow dark">OWNERSHIP REQUESTS</div><h2>Claims for this item</h2><p>Approve a claim only when the details convince you that the item belongs to the claimant.</p></div></section>
+{% if owner_claims %}
+<div class="lf-table-wrap"><table class="lf-table"><thead><tr><th>Claimant</th><th>Message</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for claim in owner_claims %}
+<tr><td><b>{{ claim.claimant_name }}</b><small>{{ claim.claimant_usn }}</small></td><td>{{ claim.message }}</td><td>{{ claim.created_at.strftime('%d %b %Y') }}</td><td><span class="lf-claim-status {{ claim.status }}">{{ claim.status }}</span></td><td>
+{% if claim.status == 'pending' and item.status == 'open' %}
+<div class="lf-table-actions"><form method="POST" action="{{ url_for('review_claim', claim_id=claim.id, action='approve') }}"><button class="lf-mini-btn approve">Approve</button></form><form method="POST" action="{{ url_for('review_claim', claim_id=claim.id, action='reject') }}"><button class="lf-mini-btn reject">Reject</button></form></div>
+{% else %}—{% endif %}
+</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<div class="lf-empty compact"><p>No claims have been submitted yet.</p></div>{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Chef Sign In | Campus Connect{% endblock %}
+{% block content %}
+<div class="round-icon">♨</div>
+<div class="eyebrow dark">SEPARATE CANTEEN STAFF ACCOUNT</div>
+<div class="form-heading"><h2>Chef sign in<span class="period">.</span></h2><p>Use your Chef ID and password to manage menu items and student pickup orders.</p></div>
+<form method="post" class="form-stack">
+  <label for="chef_id">Chef ID</label>
+  <input id="chef_id" name="chef_id" placeholder="Enter your Chef ID" autocomplete="username" required>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+  <button class="primary-btn" type="submit">Open chef portal <span>→</span></button>
+</form>
+<div class="switch-line">New to the chef portal? <a href="{{ url_for('canteen_operator_signup') }}">Create a chef account</a></div>
+<div class="switch-line"><a href="{{ url_for('login') }}">← Return to student sign in</a></div>
+<div class="secure-note"><span>✦</span> Separate chef account. Student login is not required.</div>
+{% endblock %}

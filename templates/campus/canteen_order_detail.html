@@ -1,0 +1,26 @@
+{% extends 'campus/canteen_base.html' %}{% block title %}Order {{ order.order_code }} | Campus Connect{% endblock %}{% block content %}
+<div class="module-heading"><div><div class="eyebrow dark">CAMPUS CANTEEN · ORDER {{ order.order_code }}</div><h1>Pickup order<span class="period">.</span></h1><p>Placed {{ order.created_at.strftime('%d %b %Y at %I:%M %p') }} · {{ 'Online · Razorpay' if order.payment_method=='razorpay' else order.payment_method|replace('_',' ')|title }}</p></div><a class="lf-secondary-btn" href="{{ url_for('canteen_orders') }}">← {% if staff %}Order queue{% else %}My orders{% endif %}</a></div>
+<div class="order-detail-grid"><section class="order-panel"><h2>Order summary</h2>{% for line in lines %}<div class="order-line"><div><b>{{ line.item_name }}</b><small>₹{{ '%.2f'|format(line.unit_price) }} × {{ line.quantity }}</small></div><strong>₹{{ '%.2f'|format(line.line_total) }}</strong></div>{% endfor %}<div class="order-total"><span>Total</span><strong>₹{{ '%.2f'|format(order.total) }}</strong></div>{% if order.pickup_note %}<p class="pickup-note"><b>Pickup note</b><br>{{ order.pickup_note }}</p>{% endif %}</section><section class="order-panel"><h2>Order status</h2><div class="status-summary"><span class="order-state {{ order.status }}">{{ order.status }}</span><span class="order-state payment-{{ order.payment_status }}">Payment {{ order.payment_status }}</span></div><p class="payment-note">{% if order.payment_method=='razorpay' %}{% if order.payment_status=='paid' %}Online payment captured and verified.{% else %}Complete Razorpay checkout. The order is marked paid only after the server confirms the captured payment.{% endif %}{% elif order.payment_status=='pending' %}Pay at the canteen counter when you collect your order.{% else %}Payment was confirmed by canteen staff.{% endif %}</p>
+{% if gateway_checkout %}<button id="pay-online" class="lf-primary-btn" type="button">Pay ₹{{ '%.2f'|format(order.total) }} online</button><p id="payment-message" class="payment-note" role="status"></p><form id="razorpay-confirmation" method="post" action="{{ gateway_checkout.verify_url }}" hidden><input name="razorpay_payment_id"><input name="razorpay_order_id"><input name="razorpay_signature"></form><script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>
+const checkout = {{ gateway_checkout|tojson }};
+document.getElementById('pay-online').addEventListener('click', () => {
+  const checkoutUi = new Razorpay({
+    key: checkout.key, amount: checkout.amount, currency: checkout.currency,
+    name: checkout.name, description: checkout.description, order_id: checkout.order_id,
+    prefill: checkout.prefill, theme: { color: '#1d5688' },
+    handler: (result) => {
+      const form = document.getElementById('razorpay-confirmation');
+      form.elements.razorpay_payment_id.value = result.razorpay_payment_id;
+      form.elements.razorpay_order_id.value = result.razorpay_order_id;
+      form.elements.razorpay_signature.value = result.razorpay_signature;
+      form.submit();
+    },
+    modal: { ondismiss: () => { document.getElementById('payment-message').textContent = 'Checkout closed. Your order is still awaiting payment.'; } }
+  });
+  checkoutUi.on('payment.failed', () => { document.getElementById('payment-message').textContent = 'Payment did not complete. You can try again.'; });
+  checkoutUi.open();
+});
+</script>{% elif order.payment_method=='razorpay' and order.payment_status!='paid' and order.status not in ['cancelled','completed'] and not staff %}<form method="post" action="{{ url_for('canteen_order_pay',order_id=order.id) }}"><button class="lf-primary-btn">{% if order.payment_status=='failed' %}Retry online payment{% else %}Prepare online checkout{% endif %}</button></form>{% endif %}
+{% if staff and order.status not in ['completed','cancelled'] %}<form class="staff-order-actions" method="post" action="{{ url_for('canteen_order_status',order_id=order.id) }}"><label for="status">Update order</label><select id="status" name="status">{% if order.status=='placed' %}<option value="preparing">Preparing</option>{% endif %}{% if order.status in ['placed','preparing'] %}<option value="ready">Ready for pickup</option>{% endif %}<option value="completed">Completed</option><option value="cancelled">Cancel order</option></select><button class="lf-primary-btn">Update status</button></form>{% endif %}
+{% if staff and order.payment_method!='razorpay' and order.payment_status=='pending' and order.status!='cancelled' %}<form method="post" action="{{ url_for('canteen_order_payment',order_id=order.id) }}"><button class="lf-secondary-btn">Mark payment received at counter</button></form>{% endif %}</section></div>
+{% endblock %}

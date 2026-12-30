@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Chef Sign Up | Campus Connect{% endblock %}
+{% block content %}
+<div class="round-icon">♨</div>
+<div class="eyebrow dark">SEPARATE CANTEEN STAFF ACCOUNT</div>
+<div class="form-heading">
+  <h2>Create chef account<span class="period">.</span></h2>
+  <p>Register to manage canteen food items and student pickup orders.</p>
+</div>
+<form method="post" class="form-stack">
+  <label for="full_name">Full name</label>
+  <input id="full_name" name="full_name" maxlength="100" placeholder="Enter your full name" autocomplete="name" required>
+
+  <label for="chef_id">Choose Chef ID</label>
+  <input id="chef_id" name="chef_id" minlength="3" maxlength="40" pattern="[A-Za-z0-9_-]{3,40}" placeholder="Example: CHEF001" autocomplete="username" required>
+  <small>Use 3 to 40 letters, numbers, hyphens or underscores.</small>
+
+  <label for="password">Create password</label>
+  <input id="password" name="password" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password" required>
+
+  <label for="confirm_password">Confirm password</label>
+  <input id="confirm_password" name="confirm_password" type="password" minlength="8" placeholder="Enter password again" autocomplete="new-password" required>
+
+  <button class="primary-btn" type="submit">Create chef account <span>→</span></button>
+</form>
+<div class="switch-line">Already registered? <a href="{{ url_for('canteen_operator_login') }}">Sign in</a></div>
+<div class="secure-note"><span>✦</span> Chef accounts are stored separately from student accounts.</div>
+{% endblock %}

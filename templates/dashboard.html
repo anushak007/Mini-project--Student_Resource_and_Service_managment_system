@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Dashboard | Campus Connect{% endblock %}
+{% block content %}
+<div class="eyebrow dark">CAMPUS CONNECT</div><h2>Hello, {{ name }}<span class="period">.</span></h2>
+<p>Your campus home is ready. Open each platform to use its own workspace.</p>
+<div class="crt-home-card">
+  <div><span class="crt-kicker">CAMPUS REWARD TOKENS</span><h3>{{ crt_summary.balance }} CRT</h3><p>{{ crt_summary.level }} · Points earned through verified contributions</p></div>
+  <a href="{{ url_for('crt_dashboard') }}">View CRT dashboard →</a>
+</div>
+<h3 class="dashboard-section-title">Campus services</h3><div class="dashboard-cards">
+  <a class="dash-card" href="{{ url_for('lost_found_dashboard') }}"><span>⌕</span><b>Lost &amp; Found</b><small>Report or find belongings</small></a>
+  <a class="dash-card" href="{{ url_for('crt_dashboard') }}"><span>✦</span><b>CRT</b><small>Points, achievements and leaderboards</small></a>
+</div>
+<h3 class="dashboard-section-title">Student platforms</h3><div class="dashboard-cards platform-launchers">
+  <a class="dash-card platform-card" href="{{ url_for('teammate_dashboard') }}"><span>♧</span><b>Find Teammates</b><small>Open your project and collaboration workspace</small><em>Open platform →</em></a>
+  <a class="dash-card platform-card" href="{{ url_for('canteen_menu') }}"><span>♨</span><b>Canteen Student Portal</b><small>Browse the live menu, add to cart and pay</small><em>Open student portal →</em></a>
+</div>
+{% if role in ['canteen','staff','admin'] %}<h3 class="dashboard-section-title">Canteen operations</h3><div class="dashboard-cards platform-launchers"><a class="dash-card platform-card operator-card" href="{{ url_for('canteen_staff_dashboard') }}"><span>▣</span><b>Canteen Operator Portal</b><small>Add and update menu items, then manage incoming orders</small><em>Open operator portal →</em></a></div>{% endif %}
+<a class="text-link" href="{{ url_for('logout') }}">Log out</a>
+{% endblock %}
